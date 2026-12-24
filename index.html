@@ -57,6 +57,16 @@ dialog.legacy[open]{display:block;position:fixed;top:50%;left:50%;margin:0;trans
 dialog.legacy:not([open]){display:none}
 @media(max-height:560px){#intro h2{margin-top:auto}}
 @media(max-width:375px){nav button{padding:10px 12px}#topbar button{font-size:12px;padding:9px}}
+</style><style>
+#farewell{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;z-index:500;background:#080914;color:#fff3d5;display:flex;flex-direction:column;overflow:hidden;opacity:0;transition:opacity .44s}
+#farewell .veil{position:absolute;inset:-35px;background:center/cover;filter:blur(28px) brightness(.36)}
+#farewell img{position:relative;display:block;width:100%;min-height:0;height:0;flex:1;object-fit:contain;transition:transform .62s cubic-bezier(.2,.77,.25,1)}
+#farewell footer{position:relative;text-align:center;padding:18px 6vw 24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#060611e6);transform:translateY(15px);opacity:0;transition:opacity .35s .25s,transform .45s .2s}
+#farewell small{font:italic 17px Georgia;color:#f7d399;letter-spacing:.08em}
+#farewell p{margin:9px auto 0;max-width:35em;overflow-wrap:anywhere;font:clamp(17px,2.5vw,25px)/1.6 "Songti SC",serif;max-height:32vh;overflow:auto}
+#farewell button{position:absolute;top:12px;right:14px;top:calc(12px + env(safe-area-inset-top));padding:10px 16px;background:#111a;border:1px solid #fff5;border-radius:30px;color:white}
+#farewell.visible,#farewell.visible footer{opacity:1;transform:none}
+@media(max-height:480px){#farewell footer{padding:6px 6vw 10px}#farewell p{margin:0;font-size:15px}}
 </style></head><body class="glow-on gold">
 <canvas id="scene" aria-label="可拖动旋转的动态圣诞树" width="659" height="698"></canvas>
 <div class="fusion-v2" aria-hidden="true"><div class="night-moon"></div><div class="xmas-cluster left"><span class="tree">🎄</span><span class="bauble">🔔</span><span class="cane">🍬</span><span class="flake">❄</span></div><div class="xmas-cluster right"><span class="flake">❄</span><span class="cane">🍬</span><span class="bauble">🔔</span><span class="tree">🎄</span></div><div class="meteor"></div><div class="sleigh-flight"><div class="sleigh-cargo"><span class="gift-stack">🎁🎁</span><span class="santa">🎅</span><span class="sled">🛷</span></div><span class="bell">🔔</span><span class="reins"></span><div class="reindeer-team"><span class="reindeer">🦌</span><span class="reindeer">🦌</span><span class="reindeer lead">🦌</span></div></div><div class="star-burst"></div><div class="drop-card" id="dropCard" style="--land-x: 118.50423187595513px; --land-y: 167.85365268211885px; --land-r: -10.919897293959112deg;"><img alt="正在落到树上的照片"></div><div class="dark-veil"></div></div>
@@ -72,7 +82,7 @@ dialog.legacy:not([open]){display:none}
 <div class="toolbar"><button class="primary" id="more" aria-expanded="true">☰ 设置与装饰</button></div>
 <div id="hint">轻触空白处散开 / 聚起 · 点击照片放大 · 左右滑动旋转</div>
 <button id="exitImmersive" class="soft" hidden="">退出沉浸</button>
-<section id="panel" aria-label="装饰设置" hidden=""><button class="close" id="closePanel" aria-label="关闭设置">×</button><h2>编辑礼物</h2><button class="soft" id="manage">管理照片</button><p>修改只在本机生效。请导出分享版保存定制内容。</p><label>情书<textarea id="words"></textarea></label><label>相恋日期<input id="date" type="date"></label><div class="settings-group"><strong>快捷操作</strong><div class="side-actions"><button class="soft" id="customize">✧ 装饰圣诞树</button><button class="soft" id="scatter">星光散开</button><button class="soft" id="replay">重新生长</button><button class="soft" id="immersive">沉浸欣赏</button></div></div><div class="settings-group"><strong>修改标题和祝福语</strong><label for="titleInput">圣诞树标题</label><input id="titleInput" type="text" maxlength="48" value="Merry Christmas"><label for="subInput">写给在意的人</label><input id="subInput" type="text" maxlength="70" value="愿每一束星光，都落在你的心上"></div><div class="settings-group"><strong>照片装饰</strong><label>已保存照片 <span class="photo-count" id="photoCount">0 / 200</span></label><button class="soft" id="upload">＋ 选择高清照片（最多保存 200 张）</button><input type="file" id="files" accept="image/*" multiple="" hidden=""><div id="thumbs"></div><div class="interval-input"><label for="intervalInput">单张切换时间</label><input id="intervalInput" type="number" min="0.3" max="10" step="0.1" value="0.6"><span>秒</span></div><p>新导入照片按 720 × 720、90% 品质保存。之前已经压缩的低清照片需要移除并用原图重新导入，才能恢复高清效果。导入两张即可轮换，最多同时显示 14 张。每次粒子重组约需 1.8 秒。</p></div><div class="settings-group"><strong>触控操作（无需摄像头）</strong><div class="touch-guide">轻触空白处：散开 / 聚起并产生金色火花<br>点击照片：放大查看<br>左右滑动：旋转圣诞树<br>长按树身：重新播放点灯仪式</div></div><div class="settings-group"><strong>声音与视觉</strong><div class="toggle-row"><span>辉光</span><input id="glowToggle" type="checkbox" checked="" aria-label="辉光开关"></div><div class="toggle-row"><span>音效</span><input id="sfxToggle" type="checkbox" checked="" aria-label="音效开关"></div><div class="toggle-row"><span>背景音乐</span><input id="musicToggle" type="checkbox" checked="" aria-label="背景音乐开关"></div><button class="soft" id="chooseMusic">选择自己的背景音乐</button><input type="file" id="musicFile" accept="audio/*" hidden=""><div class="audio-name" id="audioName">尚未选择音乐（默认轻柔风雪声）</div><p class="file-note">音效和背景音乐分别控制。选择的音频会嵌入导出文件。</p></div><div class="settings-group"><button class="soft" id="download">导出分享版</button><p>导出内容包含触控设置、标题、祝福、照片、日期、配文与自选音乐。</p></div><div class="settings-group"><label>摄像头手势（可选）</label><button class="soft" id="cameraToggle">开启手势互动</button><p>不使用摄像头也能通过触控完成全部主要操作。</p><button class="soft" id="pause">暂停动画</button></div></section>
+<section id="panel" aria-label="装饰设置" hidden=""><button class="close" id="closePanel" aria-label="关闭设置">×</button><h2>编辑礼物</h2><button class="soft" id="manage">管理照片</button><p>修改只在本机生效。请导出分享版保存定制内容。</p><label>情书<textarea id="words"></textarea></label><label>相恋日期<input id="date" type="date"></label><div class="settings-group"><strong>快捷操作</strong><div class="side-actions"><button class="soft" id="customize">✧ 装饰圣诞树</button><button class="soft" id="scatter">星光散开</button><button class="soft" id="replay">重新生长</button><button class="soft" id="immersive">沉浸欣赏</button></div></div><div class="settings-group"><strong>修改标题和祝福语</strong><label for="titleInput">圣诞树标题</label><input id="titleInput" type="text" maxlength="48" value="Merry Christmas"><label for="subInput">写给在意的人</label><input id="subInput" type="text" maxlength="70" value="愿每一束星光，都落在你的心上"></div><div class="settings-group"><strong>照片装饰</strong><label>已保存照片 <span class="photo-count" id="photoCount">0 / 200</span></label><button class="soft" id="upload">＋ 选择高清照片（最多保存 200 张）</button><input type="file" id="files" accept="image/*" multiple="" hidden=""><div id="thumbs"></div><div class="interval-input"><label for="intervalInput">单张切换时间</label><input id="intervalInput" type="number" min="0.3" max="10" step="0.1" value="0.6"><span>秒</span></div><p>新导入照片按 720 × 720、90% 品质保存。之前已经压缩的低清照片需要移除并用原图重新导入，才能恢复高清效果。导入两张即可轮换，最多同时显示 14 张。替换前会全屏展示原照片和祝福，可点右上角跳过。粒子重组后再开始计时。</p></div><div class="settings-group"><strong>触控操作（无需摄像头）</strong><div class="touch-guide">轻触空白处：散开 / 聚起并产生金色火花<br>点击照片：放大查看<br>左右滑动：旋转圣诞树<br>长按树身：重新播放点灯仪式</div></div><div class="settings-group"><strong>声音与视觉</strong><div class="toggle-row"><span>辉光</span><input id="glowToggle" type="checkbox" checked="" aria-label="辉光开关"></div><div class="toggle-row"><span>音效</span><input id="sfxToggle" type="checkbox" checked="" aria-label="音效开关"></div><div class="toggle-row"><span>背景音乐</span><input id="musicToggle" type="checkbox" checked="" aria-label="背景音乐开关"></div><button class="soft" id="chooseMusic">选择自己的背景音乐</button><input type="file" id="musicFile" accept="audio/*" hidden=""><div class="audio-name" id="audioName">尚未选择音乐（默认轻柔风雪声）</div><p class="file-note">音效和背景音乐分别控制。选择的音频会嵌入导出文件。</p></div><div class="settings-group"><button class="soft" id="download">导出分享版</button><p>导出内容包含触控设置、标题、祝福、照片、日期、配文与自选音乐。</p></div><div class="settings-group"><label>摄像头手势（可选）</label><button class="soft" id="cameraToggle">开启手势互动</button><p>不使用摄像头也能通过触控完成全部主要操作。</p><button class="soft" id="pause">暂停动画</button></div></section>
 <div id="toast" role="status" hidden="">彩灯正从树底一路亮向星星…</div><video id="camera" class="camera" muted="" playsinline="" hidden=""></video><div id="handStatus" hidden=""></div>
 <dialog id="photoDialog"><button class="close" id="closePhoto" aria-label="关闭照片">×</button><img id="largePhoto" alt="圣诞树上的照片"><p id="loveNote" aria-live="polite"></p><p id="photoLabel"></p><button id="newNote" class="soft">换一句</button> <button class="soft" id="editNote">写留言</button><div class="photo-meta"><input id="captionInput" maxlength="100" placeholder="写一句话，留住这一刻"><button class="soft" id="saveCaption">保存留言</button></div><div class="modal-controls"><button class="soft" id="prev">上一张</button><button class="soft" id="next">下一张</button></div></dialog>
 <audio id="bgMusic" loop="" preload="metadata"></audio>
@@ -292,6 +302,7 @@ $("newNote").onclick = () => {
   showPhoto(photoIndex);
 };
 function loadPhotos() {
+  if(spotlight){spotlight.overlay.remove();spotlight=null}
   if (fillMessages()) {
     storeAlbum();
     save();
@@ -430,6 +441,7 @@ function photoDraw(im, x, y, s, alpha) {
 function render(now) {
   requestAnimationFrame(render);
   if (document.hidden || $("photoDialog").open || $("paper").open) return;
+  if (spotlight){tickPreview(now);last=now;return}
   if (paused && !drag && Math.abs(spreadTarget - spread) < 1e-3 && now - last < 200) return;
   if (gift) {
     gift.age += Math.min(0.1, Math.max(0, (now - last) / 1e3));
@@ -638,7 +650,7 @@ $("intervalInput").onchange = (e) => {
   e.target.value = seconds.toFixed(1);
   save();
   startPhotoRotation();
-  notify(`照片将每 ${seconds.toFixed(1)} 秒按顺序替换一张。`);
+  notify(`每次重组后等待 ${seconds.toFixed(1)} 秒再展示下一张。`);
 };
 $("upload").onclick = () => $("files").click();
 $("files").onchange = async (e) => {
@@ -768,6 +780,43 @@ function burst(x, y, n = 16) {
     setTimeout(() => s.remove(), 850);
   }
 }
+let spotlight = null;
+function previewOutgoing(slot,next,old){
+  const index=displayIndices[slot],meta=state.photoInfo[index]||{};
+  const overlay=document.createElement("section");
+  overlay.id="farewell";
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-label","圣诞祝福");
+  overlay.innerHTML='<div class="veil"></div><img alt="即将换下的照片"><footer><small>✦　圣诞快乐　✦</small><p></p></footer><button>跳过 ›</button>';
+  const picture=overlay.querySelector("img");
+  picture.src=old.src;
+  overlay.querySelector(".veil").style.backgroundImage='url("'+old.src+'")';
+  const message=meta.caption||state.subtitle||"愿你岁岁平安，日日欢喜。";
+  overlay.querySelector("p").textContent=message;
+  document.body.appendChild(overlay);
+  const rect=picture.getBoundingClientRect(),from=hitPhotos.find(item=>item.i===index);
+  const origin=from?'translate('+(from.x-rect.width/2)+'px,'+(from.y-rect.height/2)+'px) scale('+from.s/Math.min(rect.width,rect.height)+')':'scale(.12)';
+  picture.style.transform=origin;
+  void picture.offsetWidth;
+  overlay.classList.add("visible");
+  picture.style.transform="none";
+  const view=spotlight={overlay,old,next,slot,origin,remaining:Math.max(4000,1100+message.length*125),last:performance.now()};
+  overlay.querySelector("button").onclick=()=>view.remaining=0;
+}
+function tickPreview(now){
+  const v=spotlight;
+  v.remaining-=Math.max(0,now-v.last);v.last=now;
+  if(v.remaining>0)return;
+  if(!v.closing){
+    v.closing=true;v.remaining=460;
+    v.overlay.classList.remove("visible");
+    v.overlay.querySelector("img").style.transform=v.origin;
+    return;
+  }
+  v.overlay.remove();spotlight=null;
+  fade={slot:v.slot,next:v.next,elapsed:0,duration:1.8,dots:makeDust(v.old,images[v.next])};
+}
+document.addEventListener("visibilitychange",()=>{if(spotlight)spotlight.last=performance.now()});
 let fade = null;
 const blend = document.createElement("canvas");
 blend.width = blend.height = 18;
@@ -777,12 +826,12 @@ function rotationBlocked() {
 }
 function nextPhoto() {
   var _a2;
-  if (fade || rotationBlocked() || images.length < 2 || !document.body.classList.contains("lit")) return;
+  if (gift || spotlight || fade || rotationBlocked() || images.length < 2 || !document.body.classList.contains("lit")) return;
   const slot = carouselIndex % displayIndices.length, next = (displayIndices.length + carouselIndex) % images.length;
   if (!((_a2 = images[next]) == null ? void 0 : _a2.naturalWidth)) return;
   const old = images[displayIndices[slot]];
   if (!(old == null ? void 0 : old.naturalWidth)) return;
-  fade = { slot, next, elapsed: 0, duration: 1.8, dots: makeDust(old, images[next]) };
+  previewOutgoing(slot,next,old);
 }
 function advanceFade(dt) {
   if (!fade || rotationBlocked()) return;
@@ -791,6 +840,7 @@ function advanceFade(dt) {
     displayIndices[fade.slot] = fade.next;
     carouselIndex++;
     fade = null;
+    startPhotoRotation();
   }
 }
 function makeDust(old, next) {
@@ -998,6 +1048,7 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "继续动画" : "暂停动画";
 };
 addEventListener("keydown", (e) => {
+  if(spotlight){if(e.key==="Escape")spotlight.remaining=0;return}
   if (["INPUT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) return;
   if (e.code === "Space" && !$("photoDialog").open) {
     e.preventDefault();
@@ -1012,6 +1063,7 @@ addEventListener("keydown", (e) => {
 });
 $("download").onclick = () => {
   let clone = document.documentElement.cloneNode(true);
+  if(clone.querySelector("#farewell"))clone.querySelector("#farewell").remove();
   clone.querySelector("#savedState").textContent = JSON.stringify(state).replace(/</g, "\\u003c");
   clone.querySelector("#intro").append(clone.querySelector("#editLink"));
   clone.querySelector("#thumbs").replaceChildren();
